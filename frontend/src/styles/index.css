@@ -976,6 +976,32 @@ body {
   40%            { transform: scale(1);   opacity: 1; }
 }
 
+/* Markdown inside assistant bubbles */
+.chat-markdown { font-size: inherit; line-height: inherit; }
+.chat-markdown p { margin: 0 0 8px; }
+.chat-markdown p:last-child { margin-bottom: 0; }
+.chat-markdown strong { font-weight: 600; color: #1a1a1a; }
+.chat-markdown em { font-style: italic; }
+.chat-markdown ul, .chat-markdown ol { margin: 4px 0 8px 16px; padding: 0; }
+.chat-markdown li { margin-bottom: 2px; }
+.chat-markdown code { background: #f1f3f4; border-radius: 4px; padding: 1px 5px; font-size: 12px; font-family: monospace; }
+.chat-markdown h1, .chat-markdown h2, .chat-markdown h3 { font-size: 13px; font-weight: 600; margin: 8px 0 4px; }
+
+/* Tool status — shown inside thinking bubble while ADK calls a tool */
+.chat-tool-status {
+  display: block;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: #1a73e8;
+  font-style: italic;
+  animation: tool-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes tool-pulse {
+  0%, 100% { opacity: 0.6; }
+  50%       { opacity: 1; }
+}
+
 /* Suggestions */
 .chat-suggestions {
   padding: 0 14px 10px;
