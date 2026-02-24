@@ -1,5 +1,5 @@
 import heapq
-from typing import Any
+from typing import Any, Optional
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
@@ -25,39 +25,42 @@ class PatientRequest(BaseModel):
 class AnalysisResult(BaseModel):
     subject_id: int
     priority_score: int
-    clinical_assessment: Any   # dict with structured sections, or str fallback
+    clinical_assessment: Any          # structured dict or str fallback
     rank: int
+    heatmap_b64: Optional[str] = None # base64 PNG heatmap from cxr-service
+
+
+def _run_patient(p: PatientRequest, bq) -> dict:
+    patient = p.model_dump()
+    sid, hid, xdate = p.subject_id, p.hadm_id, p.xray_date
+
+    admit_type = fetch_admission_type(bq, hid)
+    lab_rows   = fetch_labs(bq, hid, xdate)
+    lab_trends = compress_labs(lab_rows)
+    vitals     = fetch_vitals(bq, sid, hid, xdate)
+    microbio   = fetch_microbiology(bq, sid, hid, xdate)
+
+    cxr_scores, heatmap_b64 = get_cxr_scores(sid)
+
+    result = analyze_patient(patient, cxr_scores, admit_type, lab_trends, vitals, microbio)
+    result["heatmap_b64"] = heatmap_b64
+    return result
 
 
 @router.post("/batch", response_model=list[AnalysisResult])
 def analyze_batch(patients: list[PatientRequest]):
-    """
-    Accept a list of patients, run the full pipeline for each,
-    and return them sorted by priority (highest first).
-    """
     if not patients:
         raise HTTPException(status_code=400, detail="No patients provided")
 
-    bq = get_client(GCP_PROJECT)
+    bq    = get_client(GCP_PROJECT)
     queue = []
 
     for p in patients:
-        patient = p.model_dump()
-        sid, hid, xdate = p.subject_id, p.hadm_id, p.xray_date
-
-        admit_type = fetch_admission_type(bq, hid)
-        lab_rows   = fetch_labs(bq, hid, xdate)
-        lab_trends = compress_labs(lab_rows)
-        vitals     = fetch_vitals(bq, sid, hid, xdate)
-        microbio   = fetch_microbiology(bq, sid, hid, xdate)
-        cxr_scores = get_cxr_scores(sid)
-
-        result = analyze_patient(patient, cxr_scores, admit_type, lab_trends, vitals, microbio)
+        result = _run_patient(p, bq)
         score  = result.get("priority_score", 5)
-        heapq.heappush(queue, (-score, sid, result))
+        heapq.heappush(queue, (-score, p.subject_id, result))
 
-    sorted_results = []
-    rank = 1
+    sorted_results, rank = [], 1
     while queue:
         neg_score, sid, result = heapq.heappop(queue)
         sorted_results.append(AnalysisResult(
@@ -65,6 +68,7 @@ def analyze_batch(patients: list[PatientRequest]):
             priority_score=-neg_score,
             clinical_assessment=result.get("clinical_assessment", ""),
             rank=rank,
+            heatmap_b64=result.get("heatmap_b64"),
         ))
         rank += 1
 
@@ -73,24 +77,12 @@ def analyze_batch(patients: list[PatientRequest]):
 
 @router.post("/patient", response_model=AnalysisResult)
 def analyze_single(patient: PatientRequest):
-    """Run pipeline for a single patient (no queue sorting)."""
-    bq = get_client(GCP_PROJECT)
-    p  = patient
-    sid, hid, xdate = p.subject_id, p.hadm_id, p.xray_date
-
-    admit_type = fetch_admission_type(bq, hid)
-    lab_rows   = fetch_labs(bq, hid, xdate)
-    lab_trends = compress_labs(lab_rows)
-    vitals     = fetch_vitals(bq, sid, hid, xdate)
-    microbio   = fetch_microbiology(bq, sid, hid, xdate)
-    cxr_scores = get_cxr_scores(sid)
-
-    result = analyze_patient(
-        patient.model_dump(), cxr_scores, admit_type, lab_trends, vitals, microbio
-    )
+    bq     = get_client(GCP_PROJECT)
+    result = _run_patient(patient, bq)
     return AnalysisResult(
-        subject_id=sid,
+        subject_id=patient.subject_id,
         priority_score=result.get("priority_score", 5),
         clinical_assessment=result.get("clinical_assessment", ""),
         rank=1,
+        heatmap_b64=result.get("heatmap_b64"),
     )

@@ -15,6 +15,7 @@ dependencies = [
     "soundfile>=0.12.1",
     "librosa>=0.10.0",
     "torch>=2.0.0",
+    "requests>=2.31.0",
     # transformers 5.0.0.dev0 — required for google/medasr
-    # install manually: uv pip install git+https://github.com/huggingface/transformers.git@65dc261512cbdb1ee72b88ae5b222f2605aad8e5
+    "transformers @ git+https://github.com/huggingface/transformers.git@65dc261512cbdb1ee72b88ae5b222f2605aad8e5",
 ]
