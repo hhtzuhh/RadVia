@@ -1,5 +1,6 @@
 import { motion, AnimatePresence } from 'framer-motion'
 import { useState, useEffect } from 'react'
+import MicButton from './MicButton'
 
 const API_BASE = 'http://localhost:8000'
 
@@ -135,10 +136,14 @@ export default function DetailPanel({ patient, onSubmit }) {
             <div className="assessment-col-header">
               <span className="assessment-col-icon">👨‍⚕️</span>
               <span className="assessment-col-title">Radiologist Impression</span>
+              <MicButton
+                onTranscript={text => setImpression(prev => prev ? prev + ' ' + text : text)}
+                disabled={submitted}
+              />
             </div>
             <textarea
               className="impression-textarea"
-              placeholder="Type your radiological impression here…&#10;&#10;e.g. Findings, conclusions, recommended follow-up"
+              placeholder="Type or dictate your radiological impression…&#10;&#10;e.g. Findings, conclusions, recommended follow-up"
               value={impression}
               onChange={e => setImpression(e.target.value)}
               disabled={submitted}

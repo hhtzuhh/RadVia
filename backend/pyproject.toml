@@ -11,4 +11,10 @@ dependencies = [
     "python-dotenv>=1.2.1",
     "python-multipart>=0.0.22",
     "uvicorn[standard]>=0.41.0",
+    # MedASR dependencies
+    "soundfile>=0.12.1",
+    "librosa>=0.10.0",
+    "torch>=2.0.0",
+    # transformers 5.0.0.dev0 — required for google/medasr
+    # install manually: uv pip install git+https://github.com/huggingface/transformers.git@65dc261512cbdb1ee72b88ae5b222f2605aad8e5
 ]

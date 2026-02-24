@@ -2,12 +2,13 @@ import { useState } from 'react'
 import Header from './components/Header'
 import QueuePanel from './components/QueuePanel'
 import DetailPanel from './components/DetailPanel'
+import ChatDrawer from './components/ChatDrawer'
 import './styles/index.css'
 
 const API_BASE = 'http://localhost:8000'
 
 // Set to false when Vertex AI endpoint is redeployed
-const MOCK_MODE = false
+const MOCK_MODE = true
 
 // How many patients to send per API call
 const BATCH_SIZE = 2
@@ -126,6 +127,7 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(false)
   const [batchProgress, setBatchProgress] = useState(0)
   const [totalBatches, setTotalBatches] = useState(0)
+  const [chatOpen, setChatOpen] = useState(false)
 
   function handleSubmit(subjectId) {
     // Use functional updater so we always write against latest state,
@@ -174,7 +176,7 @@ export default function App() {
 
   return (
     <>
-      <Header />
+      <Header onChatOpen={() => setChatOpen(true)} />
       <div className="main-layout">
         <QueuePanel
           patients={displayedPatients}
@@ -189,6 +191,12 @@ export default function App() {
         />
         <DetailPanel patient={selectedPatient} onSubmit={handleSubmit} />
       </div>
+      <ChatDrawer
+        isOpen={chatOpen}
+        onOpen={() => setChatOpen(true)}
+        onClose={() => setChatOpen(false)}
+        selectedPatient={selectedPatient}
+      />
     </>
   )
 }

@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
-from routers import analyze
+from routers import analyze, transcribe
 
 app = FastAPI(title="Radvia — CXR Triage API", version="0.1.0")
 
@@ -15,6 +15,7 @@ app.add_middleware(
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 app.include_router(analyze.router)
+app.include_router(transcribe.router)
 
 
 @app.get("/health")
