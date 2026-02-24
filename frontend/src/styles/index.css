@@ -87,7 +87,7 @@ body {
 /* Main layout */
 .main-layout {
   display: grid;
-  grid-template-columns: 380px 1fr;
+  grid-template-columns: 320px 1fr 1fr;
   gap: 0;
   flex: 1;
   overflow: hidden;
@@ -418,10 +418,9 @@ body {
 .detail-panel {
   background: var(--color-bg);
   overflow-y: auto;
-  padding: 24px;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
 }
 
 .detail-empty {
@@ -452,10 +451,9 @@ body {
 
 .detail-content {
   width: 100%;
-  max-width: 900px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 0;
 }
 
 .detail-patient-header {
@@ -498,11 +496,12 @@ body {
 .detail-score-num.routine { color: var(--color-routine); }
 
 .detail-xray-card {
-  background: #000;
+  background: #111;
   border-radius: var(--radius-card);
   overflow: hidden;
   box-shadow: var(--shadow-card);
   line-height: 0;
+  margin: 0 16px;
 }
 
 .detail-xray-card img {
@@ -512,6 +511,40 @@ body {
   max-height: 420px;
   object-fit: contain;
   background: #000;
+}
+
+.xray-wrapper {
+  position: relative;
+  line-height: 0;
+}
+
+.xray-base {
+  width: 100%;
+  height: auto;
+  display: block;
+  max-height: 420px;
+  object-fit: contain;
+  background: #000;
+}
+
+.xray-heatmap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: screen;
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.xray-heatmap-label {
+  padding: 6px 12px;
+  font-size: 11px;
+  color: #aaa;
+  background: #111;
+  letter-spacing: 0.3px;
 }
 
 .detail-assessment-card {
@@ -1059,4 +1092,195 @@ body {
   background: var(--color-routine-bg);
   padding: 10px 20px;
   border-radius: 8px;
+}
+
+/* ── R4 Analysis Panel ─────────────────────────────────────── */
+.r4-panel {
+  background: var(--color-bg);
+  border-left: 1px solid var(--color-outline);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  height: 100%;
+}
+
+.r4-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--color-on-surface-variant);
+}
+
+.r4-empty-icon { font-size: 40px; }
+.r4-empty-text { font-size: 14px; text-align: center; }
+
+.r4-header {
+  padding: 0 20px;
+  border-bottom: 1px solid var(--color-outline);
+  height: 57px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.r4-header-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-on-surface);
+}
+
+.r4-header-sub {
+  font-size: 12px;
+  color: var(--color-on-surface-variant);
+  margin-top: 2px;
+}
+
+.r4-xray-card {
+  background: #111;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  line-height: 0;
+  margin: 0 16px;
+}
+
+.r4-steps {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.r4-step {
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-outline);
+  padding: 14px;
+  box-shadow: var(--shadow-card);
+}
+
+.r4-step--done {
+  border-color: var(--color-routine);
+  background: var(--color-routine-bg);
+}
+
+.r4-step--locked {
+  opacity: 0.55;
+}
+
+.r4-step-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.r4-step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.r4-step-title {
+  font-size: 13px;
+  font-weight: 600;
+  flex: 1;
+}
+
+.r4-step-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--color-routine-bg);
+  color: var(--color-routine);
+}
+
+.r4-step-badge--soon {
+  background: #f1f3f4;
+  color: var(--color-on-surface-variant);
+}
+
+.r4-step-desc {
+  font-size: 12px;
+  color: var(--color-on-surface-variant);
+  line-height: 1.5;
+  margin-bottom: 10px;
+}
+
+.r4-run-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  border-radius: 6px;
+  border: none;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.r4-run-btn:hover:not(:disabled) { background: var(--color-primary-hover); }
+.r4-run-btn:disabled { background: #dadce0; color: #9aa0a6; cursor: not-allowed; }
+
+.r4-spinner {
+  width: 12px;
+  height: 12px;
+  border: 2px solid rgba(255,255,255,0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: inline-block;
+}
+
+/* Compact detail header — exactly matches R4 header height for image alignment */
+.detail-compact-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--color-outline);
+  height: 57px;
+  flex-shrink: 0;
+}
+
+.detail-compact-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.detail-score-inline {
+  font-size: 20px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.detail-score-inline.stat    { color: var(--color-stat);    background: var(--color-stat-bg); }
+.detail-score-inline.urgent  { color: var(--color-urgent);  background: var(--color-urgent-bg); }
+.detail-score-inline.routine { color: var(--color-routine); background: var(--color-routine-bg); }
+
+.detail-below-xray {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 20px 24px;
 }

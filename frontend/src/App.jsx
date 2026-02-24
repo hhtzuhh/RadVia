@@ -2,13 +2,14 @@ import { useState } from 'react'
 import Header from './components/Header'
 import QueuePanel from './components/QueuePanel'
 import DetailPanel from './components/DetailPanel'
+import R4Panel from './components/R4Panel'
 import ChatDrawer from './components/ChatDrawer'
 import './styles/index.css'
 
 const API_BASE = 'http://localhost:8000'
 
 // Set to false when Vertex AI endpoint is redeployed
-const MOCK_MODE = true
+const MOCK_MODE = false
 
 // How many patients to send per API call
 const BATCH_SIZE = 2
@@ -129,6 +130,7 @@ export default function App() {
   const [totalBatches, setTotalBatches] = useState(0)
   const [chatOpen, setChatOpen] = useState(false)
 
+
   function handleSubmit(subjectId) {
     // Use functional updater so we always write against latest state,
     // even if a batch resolved concurrently
@@ -136,7 +138,8 @@ export default function App() {
     // Navigate to next highest priority — read current displayedPatients
     // (safe: submit is user-initiated, state is current at click time)
     const remaining = displayedPatients.filter(p => p.subject_id !== subjectId)
-    setSelectedPatient(remaining.find(p => p.priority_score !== null) ?? null)
+    const next = remaining.find(p => p.priority_score !== null) ?? null
+    setSelectedPatient(next)
   }
 
   async function handleProcess() {
@@ -190,6 +193,7 @@ export default function App() {
           batchSize={BATCH_SIZE}
         />
         <DetailPanel patient={selectedPatient} onSubmit={handleSubmit} />
+        <R4Panel patient={selectedPatient} />
       </div>
       <ChatDrawer
         isOpen={chatOpen}

@@ -78,56 +78,41 @@ export default function DetailPanel({ patient, onSubmit }) {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
       >
-        {/* Patient header */}
-        <div className="detail-patient-header">
-          <div className="detail-patient-id">P-{patient.subject_id}</div>
-          <div className="detail-meta-row">
+        {/* Compact header — same height as R4 header so X-rays align */}
+        <div className="detail-compact-header">
+          <div className="detail-compact-left">
+            <span className="detail-patient-id">P-{patient.subject_id}</span>
             <span className="detail-meta-chip">{patient.unit}</span>
             {patient.xray_date && (
               <span className="detail-meta-chip">{patient.xray_date.split(' ')[0]}</span>
             )}
           </div>
           {patient.priority_score != null && (
-            <div className="detail-score-block">
-              <div className="detail-score-label">Priority</div>
-              <div className={`detail-score-num ${urgency}`}>
-                {patient.priority_score}
-                <span style={{ fontSize: '16px', fontWeight: 500, color: 'var(--color-on-surface-variant)' }}>/10</span>
-              </div>
+            <div className={`detail-score-inline ${urgency}`}>
+              {patient.priority_score}<span style={{ fontSize: '12px', fontWeight: 400 }}>/10</span>
             </div>
           )}
         </div>
 
-        {/* Order note */}
+        {/* CXR Image — immediately after header, aligned with R4 panel */}
+        <div className="detail-xray-card">
+          <img
+            src={`${API_BASE}/static/images/${patient.subject_id}.jpg`}
+            alt={`Chest X-ray for patient ${patient.subject_id}`}
+            onError={e => { e.target.style.display = 'none' }}
+          />
+        </div>
+
+        {/* Everything below the X-ray gets consistent padding */}
+        <div className="detail-below-xray">
+
+        {/* Order note — below image */}
         {patient.order_note && (
           <div className="detail-order-card">
             <div className="detail-order-label">Order Note</div>
             <div className="detail-order-text">{patient.order_note}</div>
           </div>
         )}
-
-        {/* CXR Image */}
-        <div className="detail-xray-card">
-          <img
-            src={`${API_BASE}/static/images/${patient.subject_id}.jpg`}
-            alt={`Chest X-ray for patient ${patient.subject_id}`}
-            onError={e => {
-              e.target.style.display = 'none'
-              e.target.nextSibling.style.display = 'flex'
-            }}
-          />
-          <div style={{
-            display: 'none',
-            alignItems: 'center',
-            justifyContent: 'center',
-            height: '200px',
-            color: '#666',
-            fontSize: '13px',
-            background: '#111',
-          }}>
-            Image not available
-          </div>
-        </div>
 
         {/* Two-column: Doctor impression + MedGemma */}
         <div className="assessment-columns">
@@ -201,6 +186,8 @@ export default function DetailPanel({ patient, onSubmit }) {
             <span className="submit-hint">Add your impression to submit</span>
           )}
         </div>
+
+        </div>{/* end detail-below-xray */}
       </motion.div>
     </div>
   )
