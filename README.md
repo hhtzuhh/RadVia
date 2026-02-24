@@ -138,7 +138,9 @@ Open `http://localhost:5173`.
 
 ## CXR Classifier
 
-The linear classifier was trained on 8,000 MIMIC-CXR images using CXR Foundation embeddings and CheXpert labels. Training notebook: `testing/colab_mimic_cxr.ipynb`.
+The linear classifier was trained on 8,000 MIMIC-CXR images using CXR Foundation embeddings and CheXpert labels.
+
+Training notebook: [`notebook/train_cxr_classifier.ipynb`](notebook/train_cxr_classifier.ipynb) — runs on Google Colab (T4 GPU, ~6 hours for 8k images).
 
 | Condition | AUC (8k) |
 |---|---|
