@@ -1,20 +1,25 @@
 import { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import ReactMarkdown from 'react-markdown'
 
 const API_BASE = 'http://localhost:8000'
+const BBOX_COLORS = ['#FF3B30', '#007AFF', '#34C759', '#FF9500', '#AF52DE']
 
 const STEP_IDLE    = 'idle'
 const STEP_RUNNING = 'running'
 const STEP_DONE    = 'done'
 
-export default function R4Panel({ patient }) {
-  const [heatmapB64, setHeatmapB64]   = useState(null)
-  const [heatmapStep, setHeatmapStep] = useState(STEP_IDLE)
+export default function R4Panel({ patient, onHeatmapReady, onBboxReady, bboxThinking }) {
+  const [heatmapStep,   setHeatmapStep]   = useState(STEP_IDLE)
+  const [bboxStep,      setBboxStep]      = useState(STEP_IDLE)
+  const [bboxChips,     setBboxChips]     = useState([])
+  const [showThinking,  setShowThinking]  = useState(false)
 
-  // Reset when patient changes
+  // Reset step state when patient changes
   useEffect(() => {
-    setHeatmapB64(null)
     setHeatmapStep(STEP_IDLE)
+    setBboxStep(STEP_IDLE)
+    setBboxChips([])
+    setShowThinking(false)
   }, [patient?.subject_id])
 
   async function runHeatmap() {
@@ -24,58 +29,34 @@ export default function R4Panel({ patient }) {
       const resp = await fetch(`${API_BASE}/heatmap/${patient.subject_id}`)
       if (!resp.ok) throw new Error(resp.status)
       const { heatmap_b64 } = await resp.json()
-      setHeatmapB64(heatmap_b64)
+      onHeatmapReady(heatmap_b64)
       setHeatmapStep(STEP_DONE)
     } catch {
       setHeatmapStep(STEP_IDLE)
     }
   }
 
-  if (!patient) {
-    return (
-      <div className="r4-panel">
-        <div className="r4-empty">
-          <div className="r4-empty-icon">🔬</div>
-          <div className="r4-empty-text">Select a patient to run R4 analysis</div>
-        </div>
-      </div>
-    )
+  async function runBbox() {
+    if (!patient || bboxStep === STEP_RUNNING) return
+    setBboxStep(STEP_RUNNING)
+    setBboxChips([])
+    try {
+      const resp = await fetch(`${API_BASE}/cxr/bbox/${patient.subject_id}`)
+      if (!resp.ok) throw new Error(resp.status)
+      const { findings, thinking } = await resp.json()
+      onBboxReady(findings, thinking)
+      setBboxChips(findings.map((f, i) => ({ ...f, colorIdx: i })))
+      setBboxStep(STEP_DONE)
+    } catch {
+      setBboxStep(STEP_IDLE)
+    }
   }
 
   return (
-    <div className="r4-panel">
-      <div className="r4-header">
-        <div className="r4-header-title">R4 Analysis</div>
-        <div className="r4-header-sub">Agentic Heatmap Validator</div>
-      </div>
-
-      {/* X-ray + heatmap overlay */}
-      <div className="r4-xray-card">
-        <div className="xray-wrapper">
-          <img
-            className="xray-base"
-            src={`${API_BASE}/static/images/${patient.subject_id}.jpg`}
-            alt="CXR"
-          />
-          <AnimatePresence>
-            {heatmapB64 && (
-              <motion.img
-                className="xray-heatmap"
-                src={`data:image/png;base64,${heatmapB64}`}
-                alt="Heatmap"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 0.75 }}
-                transition={{ duration: 0.6 }}
-              />
-            )}
-          </AnimatePresence>
-        </div>
-      </div>
-
-      {/* Step cards */}
+    <div className="r4-steps-only">
       <div className="r4-steps">
 
-        {/* Step 1 — CXR Foundation heatmap */}
+        {/* Step 1 — Heatmap */}
         <div className={`r4-step ${heatmapStep === STEP_DONE ? 'r4-step--done' : ''}`}>
           <div className="r4-step-header">
             <span className="r4-step-num">1</span>
@@ -86,34 +67,61 @@ export default function R4Panel({ patient }) {
             ELIXR-C spatial activation — highlights regions of pathological concern.
           </div>
           {heatmapStep !== STEP_DONE && (
-            <button
-              className="r4-run-btn"
-              onClick={runHeatmap}
-              disabled={heatmapStep === STEP_RUNNING}
-            >
-              {heatmapStep === STEP_RUNNING ? (
-                <><span className="r4-spinner" /> Running…</>
-              ) : (
-                <>▶ Run Heatmap</>
-              )}
+            <button className="r4-run-btn" onClick={runHeatmap} disabled={heatmapStep === STEP_RUNNING}>
+              {heatmapStep === STEP_RUNNING
+                ? <><span className="r4-spinner" /> Running…</>
+                : <>▶ Run Heatmap</>}
             </button>
           )}
         </div>
 
         {/* Step 2 — MedGemma Vision BBox */}
-        <div className="r4-step r4-step--locked">
+        <div className={`r4-step ${bboxStep === STEP_DONE ? 'r4-step--done' : ''}`}>
           <div className="r4-step-header">
             <span className="r4-step-num">2</span>
             <span className="r4-step-title">MedGemma Vision</span>
-            <span className="r4-step-badge r4-step-badge--soon">Coming</span>
+            {bboxStep === STEP_DONE && <span className="r4-step-badge">✓ Done</span>}
           </div>
           <div className="r4-step-desc">
-            MedGemma 4B IT generates a bounding box for the primary finding.
-            Requires vision endpoint deployment.
+            MedGemma 4B IT generates bounding boxes for top ELIXR-C findings (prob &gt; 0.5).
           </div>
-          <button className="r4-run-btn" disabled>
-            ▶ Generate BBox
-          </button>
+          {bboxStep !== STEP_DONE && (
+            <button className="r4-run-btn" onClick={runBbox} disabled={bboxStep === STEP_RUNNING}>
+              {bboxStep === STEP_RUNNING
+                ? <><span className="r4-spinner" /> Running…</>
+                : <>▶ Generate BBox</>}
+            </button>
+          )}
+
+          {/* Finding chips */}
+          {bboxChips.length > 0 && (
+            <div className="r4-bbox-chips">
+              {bboxChips.map((f) => (
+                <span key={f.label} className="r4-bbox-chip"
+                  style={{ borderColor: BBOX_COLORS[f.colorIdx % BBOX_COLORS.length], color: BBOX_COLORS[f.colorIdx % BBOX_COLORS.length] }}>
+                  {f.label} {(f.prob * 100).toFixed(0)}%
+                </span>
+              ))}
+            </div>
+          )}
+
+          {/* Thinking trace — toggled, expands inside R4 col only */}
+          {bboxThinking && (
+            <div className="r4-thinking">
+              <button
+                className={`r4-thinking-toggle ${showThinking ? 'r4-thinking-toggle--open' : ''}`}
+                onClick={() => setShowThinking(v => !v)}
+              >
+                🧠 MedGemma reasoning
+                <span className="r4-thinking-chevron">{showThinking ? '▲' : '▼'}</span>
+              </button>
+              {showThinking && (
+                <div className="r4-thinking-body">
+                  <ReactMarkdown>{bboxThinking}</ReactMarkdown>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Step 3 — R4 Validator */}
@@ -127,9 +135,7 @@ export default function R4Panel({ patient }) {
             Computes IoU between heatmap hotspot and MedGemma BBox.
             If overlap is low, triggers re-analysis with heatmap context injected.
           </div>
-          <button className="r4-run-btn" disabled>
-            ▶ Validate &amp; Adjust
-          </button>
+          <button className="r4-run-btn" disabled>▶ Validate &amp; Adjust</button>
         </div>
 
       </div>

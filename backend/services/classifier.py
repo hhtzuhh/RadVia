@@ -23,6 +23,10 @@ with open(_SCORES_PATH) as f:
 
 DEMO_SCORES: dict[int, dict[str, float]] = {int(k): v for k, v in _raw.items()}
 
+# In-memory cache — populated on first call (e.g. during /analyze/batch),
+# reused by subsequent calls (e.g. /cxr/bbox) to avoid redundant inference.
+_cache: dict[int, tuple[dict[str, float], str | None]] = {}
+
 
 def get_cxr_scores(subject_id: int) -> tuple[dict[str, float], str | None]:
     """
@@ -30,7 +34,12 @@ def get_cxr_scores(subject_id: int) -> tuple[dict[str, float], str | None]:
 
     If a real image exists and cxr-service is reachable, runs live inference.
     Otherwise falls back to demo_scores.json with no heatmap.
+    Results are cached in-memory so repeated calls (e.g. bbox) are instant.
     """
+    if subject_id in _cache:
+        log.debug("cache hit for subject_id=%s", subject_id)
+        return _cache[subject_id]
+
     image_path = os.path.join(_IMAGES_DIR, f"{subject_id}.jpg")
 
     if os.path.exists(image_path):
@@ -43,9 +52,13 @@ def get_cxr_scores(subject_id: int) -> tuple[dict[str, float], str | None]:
                 )
             if resp.status_code == 200:
                 data = resp.json()
-                return data["probabilities"], data.get("heatmap_b64")
+                result = data["probabilities"], data.get("heatmap_b64")
+                _cache[subject_id] = result
+                return result
             log.warning("cxr-service returned %s", resp.status_code)
         except Exception as e:
             log.warning("cxr-service unreachable (%s) — using demo_scores.json", e)
 
-    return DEMO_SCORES.get(subject_id, {}), None
+    result = DEMO_SCORES.get(subject_id, {}), None
+    _cache[subject_id] = result
+    return result

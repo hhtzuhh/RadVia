@@ -87,7 +87,7 @@ body {
 /* Main layout */
 .main-layout {
   display: grid;
-  grid-template-columns: 320px 1fr 1fr;
+  grid-template-columns: 320px 1fr;
   gap: 0;
   flex: 1;
   overflow: hidden;
@@ -412,6 +412,179 @@ body {
 @keyframes shimmer {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
+}
+
+/* ── Patient Workspace ─────────────────────────────────────── */
+.workspace {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--color-bg);
+  min-width: 0;
+}
+.workspace--empty {
+  align-items: center;
+  justify-content: center;
+}
+
+.workspace-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px 6px;
+  border-bottom: 1px solid var(--color-outline);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+.workspace-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.workspace-order-note {
+  font-size: 11.5px;
+  color: #5f6368;
+  font-style: italic;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 420px;
+}
+
+/* Shared X-ray section */
+.workspace-xray-section {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 16px 0;
+  gap: 8px;
+}
+.workspace-xray-wrapper {
+  position: relative;
+  height: min(54vh, 540px);
+  aspect-ratio: 1;
+  background: #000;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.workspace-xray-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* Overlay toggle bar */
+.workspace-overlay-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 4px;
+}
+.overlay-chip {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+  border: 1.5px solid #dadce0;
+  background: transparent;
+  color: #9aa0a6;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.overlay-chip--on { background: #f1f3f4; }
+.overlay-chip--heatmap { border-color: #f29900; color: #f29900; }
+.overlay-chip--heatmap.overlay-chip--on { background: #fff3e0; }
+.overlay-chip--clear {
+  border-color: #dadce0;
+  color: #9aa0a6;
+  margin-left: 4px;
+}
+.overlay-chip--clear:hover { border-color: #ea4335; color: #ea4335; }
+.overlay-chip-prob {
+  font-weight: 400;
+  opacity: 0.8;
+}
+
+/* 3-column grid — rows locked to available height so cols scroll independently */
+.workspace-cols {
+  flex: 1;
+  min-height: 0;          /* let flexbox shrink this */
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: 1fr; /* single row fills exactly the available height */
+  gap: 0;
+  overflow: hidden;
+  border-top: 1px solid var(--color-outline);
+  margin-top: 8px;
+}
+.workspace-col {
+  position: relative;       /* anchor for absolute inner */
+  border-right: 1px solid var(--color-outline);
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.workspace-col:last-child { border-right: none; }
+.workspace-col--r4 { background: var(--color-bg); }
+
+/* Absolutely-positioned inner wrapper — completely immune to grid row expansion */
+.workspace-col-inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.workspace-col-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px 8px;
+  border-bottom: 1px solid var(--color-outline);
+  flex-shrink: 0;
+}
+.workspace-col-icon { font-size: 15px; }
+.workspace-col-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-on-surface);
+  letter-spacing: 0.02em;
+  flex: 1;
+}
+.workspace-col-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Impression textarea inside workspace — fixed height, no flex growth */
+.impression-textarea--workspace {
+  height: 160px;
+  min-height: unset;
+  resize: vertical;
+  flex-shrink: 0;
+}
+
+/* R4 steps-only container */
+.r4-steps-only {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 /* Detail Panel */
@@ -1173,6 +1346,187 @@ body {
   line-height: 0;
   margin: 0 16px;
 }
+
+/* Force square wrapper in R4 so SVG bbox coords align with object-fit:contain */
+.r4-xray-square {
+  aspect-ratio: 1;
+  width: 100%;
+}
+.r4-xray-square .xray-base {
+  height: 100%;
+  max-height: unset;
+}
+
+/* BBox SVG overlay */
+.xray-bbox-svg {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+}
+
+/* Carousel nav bar */
+.r4-carousel-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: #1a1a1a;
+  border-top: 1px solid #2a2a2a;
+  line-height: 1;
+}
+
+.r4-carousel-arrow {
+  background: none;
+  border: 1px solid #3c3c3c;
+  border-radius: 50%;
+  width: 30px; height: 30px;
+  font-size: 20px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: #9aa0a6;
+  transition: background 0.15s, color 0.15s;
+  flex-shrink: 0;
+}
+.r4-carousel-arrow:hover:not(:disabled) {
+  background: #2a2a2a;
+  color: #fff;
+}
+.r4-carousel-arrow:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.r4-carousel-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.r4-carousel-dots {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+
+.r4-carousel-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #3c3c3c;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+  padding: 0;
+}
+.r4-carousel-dot--active {
+  background: #1a73e8;
+  transform: scale(1.35);
+}
+
+.r4-carousel-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #9aa0a6;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+/* Heatmap toggle */
+.r4-heatmap-toggle {
+  display: block;
+  width: calc(100% - 24px);
+  margin: 8px 12px;
+  padding: 6px 12px;
+  background: transparent;
+  border: 1px solid #f29900;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #f29900;
+  cursor: pointer;
+  transition: all 0.2s;
+  line-height: 1.4;
+}
+.r4-heatmap-toggle--on {
+  background: #f29900;
+  color: #000;
+}
+
+/* Finding prob chips */
+.r4-bbox-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.r4-bbox-chip {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 20px;
+  border: 1.5px solid;
+  background: transparent;
+  letter-spacing: 0.02em;
+}
+
+/* MedGemma thinking trace */
+.r4-thinking {
+  margin-top: 10px;
+  border-top: 1px solid var(--color-outline);
+  padding-top: 8px;
+}
+.r4-thinking-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 5px 8px;
+  background: #f1f3f4;
+  border: 1px solid var(--color-outline);
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #5f6368;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  text-align: left;
+}
+.r4-thinking-toggle:hover,
+.r4-thinking-toggle--open {
+  background: #e8f0fe;
+  color: #1a73e8;
+  border-color: #c5d9fb;
+}
+.r4-thinking-chevron {
+  font-size: 9px;
+  margin-left: 6px;
+}
+.r4-thinking-body {
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: #5f6368;
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.r4-thinking-body h3 {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #3c4043;
+  margin: 8px 0 2px;
+}
+.r4-thinking-body h3:first-child { margin-top: 0; }
+.r4-thinking-body p {
+  margin: 0 0 6px;
+}
+.r4-thinking-body p:last-child { margin-bottom: 0; }
+.r4-thinking-body strong { color: #3c4043; }
+.r4-thinking-body ul, .r4-thinking-body ol {
+  margin: 4px 0 6px 16px;
+  padding: 0;
+}
+.r4-thinking-body li { margin-bottom: 2px; }
 
 .r4-steps {
   padding: 16px;

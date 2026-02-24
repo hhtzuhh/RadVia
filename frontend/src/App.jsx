@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import Header from './components/Header'
 import QueuePanel from './components/QueuePanel'
-import DetailPanel from './components/DetailPanel'
-import R4Panel from './components/R4Panel'
+import PatientWorkspace from './components/PatientWorkspace'
 import ChatDrawer from './components/ChatDrawer'
 import './styles/index.css'
 
@@ -192,8 +191,7 @@ export default function App() {
           totalCount={DEMO_PATIENTS.length}
           batchSize={BATCH_SIZE}
         />
-        <DetailPanel patient={selectedPatient} onSubmit={handleSubmit} />
-        <R4Panel patient={selectedPatient} />
+        <PatientWorkspace patient={selectedPatient} onSubmit={handleSubmit} />
       </div>
       <ChatDrawer
         isOpen={chatOpen}
